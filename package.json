@@ -1,6 +1,6 @@
 {
-  "name": "nanopi-image",
-  "version": "0.1.0",
+  "name": "nanopi-doctor-image",
+  "version": "1.0.0",
   "description": "Self-hosted image converter — convert, compress, resize, crop, watermark. Install once, run `nanopi-image`, and open the local link in your browser.",
   "license": "MIT",
   "engines": {
