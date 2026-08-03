@@ -16,6 +16,32 @@ export interface ImageInfo {
 
 export type SharpOutputFormat = "png" | "jpeg" | "webp" | "avif" | "tiff" | "gif" | "heif";
 
+const MAX_WEBP_DIMENSION = 16383;
+const MAX_AVIF_DIMENSION = 32768;
+
+const FORMAT_MAX_DIMENSION: Partial<Record<SharpOutputFormat, number>> = {
+  webp: MAX_WEBP_DIMENSION,
+  avif: MAX_AVIF_DIMENSION,
+};
+
+async function clampToFormatLimit(
+  pipeline: ReturnType<typeof sharp>,
+  targetFormat: SharpOutputFormat
+): Promise<ReturnType<typeof sharp>> {
+  const max = FORMAT_MAX_DIMENSION[targetFormat];
+  if (!max) return pipeline;
+  const meta = await pipeline.metadata();
+  const width = meta.width ?? 0;
+  const height = meta.height ?? 0;
+  if (width <= max && height <= max) return pipeline;
+  return pipeline.resize({
+    width: max,
+    height: max,
+    fit: "inside",
+    withoutEnlargement: true,
+  });
+}
+
 export function toSharpOutputFormat(format: ImageFormat): SharpOutputFormat {
   const valid: SharpOutputFormat[] = ["png", "jpeg", "webp", "avif", "tiff", "gif", "heif"];
   if (valid.includes(format as SharpOutputFormat)) return format as SharpOutputFormat;
@@ -112,18 +138,22 @@ export async function convertImage(
   if (targetFormat === "heif") {
     for (const compression of ["hevc", "av1"] as const) {
       try {
-        return await sharp(buffer, { animated: false })
-          .toFormat("heif", { ...encodeOptions, compression })
-          .toBuffer();
+        const pipeline = await clampToFormatLimit(
+          sharp(buffer, { animated: false }),
+          targetFormat
+        );
+        return await pipeline.toFormat("heif", { ...encodeOptions, compression }).toBuffer();
       } catch (err) {
         if (compression === "av1") throw err;
       }
     }
   }
 
-  return sharp(buffer, { animated: targetFormat === "gif" && buffer.length > 0 })
-    .toFormat(targetFormat, encodeOptions)
-    .toBuffer();
+  const pipeline = await clampToFormatLimit(
+    sharp(buffer, { animated: targetFormat === "gif" && buffer.length > 0 }),
+    targetFormat
+  );
+  return pipeline.toFormat(targetFormat, encodeOptions).toBuffer();
 }
 
 export async function compressImage(

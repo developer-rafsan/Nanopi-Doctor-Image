@@ -16,7 +16,7 @@ function run(command, args, opts = {}) {
   const result = spawnSync(command, args, {
     stdio: "inherit",
     cwd: root,
-    shell: process.platform === "win32",
+    shell: false,
     ...opts,
   });
   if (result.status !== 0) {
@@ -32,7 +32,9 @@ function copyDir(from, to) {
 }
 
 console.log("\n[nanopi-image] Building the app...");
-run(process.execPath, [path.join(root, "node_modules", "next", "dist", "bin", "next"), "build"]);
+
+const nextBin = require.resolve("next/dist/bin/next", { paths: [root] });
+run(process.execPath, [nextBin, "build"]);
 
 const standalone = path.join(root, ".next", "standalone");
 
