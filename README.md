@@ -57,6 +57,31 @@ Drag-and-drop, click-to-browse, and clipboard paste (`⌘V`) uploads.
 
 ---
 
+## Install & Run (npm global CLI)
+
+> Works on macOS, Windows, and Linux. Requires **Node.js 20+**.
+
+```bash
+npm install -g nanopi-image
+nanopi-image
+```
+
+That's it — the server starts, your browser opens automatically, and you get a
+local link (`http://localhost:3000`) to use the app.
+
+Useful options:
+
+```bash
+nanopi-image --port 8080     # run on a specific port
+nanopi-image --host 0.0.0.0  # share over your local network
+nanopi-image --no-open       # start without opening the browser
+```
+
+The first install runs a local build (a few minutes) so native image libraries
+install correctly for your operating system.
+
+---
+
 ## Quick Start
 
 ### Local development
