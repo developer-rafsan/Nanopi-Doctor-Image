@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const os = require("node:os");
 const path = require("node:path");
 const http = require("node:http");
@@ -137,12 +137,28 @@ async function main() {
   }
 
   if (!fs.existsSync(SERVER_PATH)) {
-    console.error(
-      "\n[!] App runtime not found. It gets built automatically when you run:\n" +
-        "      npm rebuild nanopi-image\n\n" +
-        "    If you cloned this repo, build it first with:  npm run build\n"
+    console.log(
+      "\n[nanopi-image] First run detected — building the app locally " +
+        "(can take a few minutes)...\n"
     );
-    process.exit(1);
+
+    const buildScript = path.join(__dirname, "..", "scripts", "build-runtime.js");
+    if (!fs.existsSync(buildScript)) {
+      console.error("[!] App source is missing. Reinstall with `npm install -g nanopi-image`.");
+      process.exit(1);
+    }
+
+    const result = spawnSync(process.execPath, [buildScript], {
+      stdio: "inherit",
+      cwd: path.join(__dirname, ".."),
+    });
+
+    if (result.status !== 0 || !fs.existsSync(SERVER_PATH)) {
+      console.error("\n[!] Build failed. Make sure your machine has network access.");
+      process.exit(1);
+    }
+
+    console.log("\n[nanopi-image] Build complete. Starting server...\n");
   }
 
   const port = await findFreePort(args.port);

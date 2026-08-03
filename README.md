@@ -77,8 +77,8 @@ nanopi-image --host 0.0.0.0  # share over your local network
 nanopi-image --no-open       # start without opening the browser
 ```
 
-The first install runs a local build (a few minutes) so native image libraries
-install correctly for your operating system.
+The first run builds the app locally (a few minutes) so the native image
+libraries install correctly for your operating system.
 
 ---
 
