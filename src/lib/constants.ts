@@ -1,6 +1,6 @@
 import type { ImageFormat } from "@/types/image";
 
-export const APP_NAME = "ImageForge";
+export const APP_NAME = "doctor-image";
 
 const maxUploadSizeMb = process.env.MAX_UPLOAD_SIZE || process.env.NEXT_PUBLIC_MAX_UPLOAD_SIZE;
 export const MAX_UPLOAD_SIZE = (Number(maxUploadSizeMb) > 0 ? Number(maxUploadSizeMb) : 2048) * 1024 * 1024;

@@ -1,4 +1,4 @@
-# ImageForge
+# doctor-image
 
 A production-ready, self-hosted image processing platform built with **Next.js**, **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Sharp**. Convert, compress, resize, crop, rotate, clean metadata, and watermark images — 100% on your own server, with zero third-party processing APIs.
 
@@ -62,7 +62,7 @@ Drag-and-drop, click-to-browse, and clipboard paste (`⌘V`) uploads.
 > Works on macOS, Windows, and Linux. Requires **Node.js 20+**.
 
 ```bash
-npm install -g nanopi-image
+npm install -g nanopi-doctor-image
 nanopi-image
 ```
 
@@ -79,6 +79,37 @@ nanopi-image --no-open       # start without opening the browser
 
 The first run builds the app locally (a few minutes) so the native image
 libraries install correctly for your operating system.
+
+---
+
+## One Source, Two Deliverables
+
+This repo is both a **website** (deployed on Vercel) and an **npm package**
+(the global `nanopi-image` CLI). You only ever update code here — two channels
+consume the same source:
+
+| Channel | Where it runs | How it updates |
+|---|---|---|
+| Website | Vercel | `git push` to `main` → Vercel auto-deploys |
+| npm CLI | Users' own machines | `npm publish` → users get it via `npm install -g nanopi-doctor-image` |
+
+### Update workflow
+
+```bash
+# 1. Make your changes, then bump the version (required for npm)
+npm version patch        # or minor / major — updates package.json + package-lock.json
+
+# 2. Push to git → Vercel deploys the website automatically
+git push origin main
+
+# 3. Publish to npm (manual) → the npm CLI updates for everyone
+npm publish
+```
+
+> npm won't let you publish the same version twice, so always `npm version
+> patch|minor|major` before `npm publish`. The `postinstall` build is skipped
+> automatically on Vercel (only the npm CLI path builds a local runtime), so
+> deploys stay fast.
 
 ---
 
@@ -115,8 +146,8 @@ Open http://localhost:3000
 1. **Prerequisites:** Node.js 20+, npm. For HEIC support install `libheif` on your OS (see [Sharp installation](https://sharp.pixelplumbing.com/install)).
 2. **Clone & install:**
    ```bash
-   git clone <your-repo> imageforge
-   cd imageforge
+   git clone <your-repo> doctor-image
+   cd doctor-image
    npm install
    ```
 3. **Configure environment** (all optional):
@@ -310,7 +341,7 @@ The app is stateless. Scale horizontally behind a load balancer; each instance m
 | `RATE_LIMIT_PER_MINUTE` | `1000` | Per-IP request limit (batch conversions send one request per file, so keep above your batch size) |
 | `PROCESSING_TIMEOUT_MS` | `120000` | Request processing timeout |
 | `TEMP_FILE_TTL_MS` | `600000` | Temp file retention |
-| `TEMP_DIR` | `/tmp/imageforge` | Temp storage directory |
+| `TEMP_DIR` | `/tmp/doctor-image` | Temp storage directory |
 
 ---
 

@@ -44,11 +44,11 @@ const FEATURES = [
 
 export default function HomePage() {
   const router = useRouter();
-  const { addFiles } = useUploadedFiles(1, { shared: true });
+  const { addFiles } = useUploadedFiles(undefined, { shared: true });
 
   const handleQuickUpload = (incoming: File[]) => {
-    if (incoming[0]) {
-      addFiles([incoming[0]]);
+    if (incoming.length > 0) {
+      addFiles(incoming);
       router.push("/tools/compress");
     }
   };
@@ -92,9 +92,9 @@ export default function HomePage() {
           transition={{ delay: 0.15, duration: 0.5 }}
           className="mx-auto mt-10 max-w-2xl"
         >
-          <Dropzone onFiles={handleQuickUpload} compact maxFiles={1} multiple={false} />
+          <Dropzone onFiles={handleQuickUpload} compact multiple />
           <p className="mt-3 text-xs text-muted">
-            Drop an image anywhere, or press <kbd className="rounded bg-foreground/10 px-1.5 py-0.5 font-mono">⌘V</kbd> to paste from clipboard
+            Drop images anywhere, or press <kbd className="rounded bg-foreground/10 px-1.5 py-0.5 font-mono">⌘V</kbd> to paste from clipboard
           </p>
         </motion.div>
       </section>

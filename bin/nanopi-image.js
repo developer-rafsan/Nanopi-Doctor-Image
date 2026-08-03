@@ -144,7 +144,7 @@ async function main() {
 
     const buildScript = path.join(__dirname, "..", "scripts", "build-runtime.js");
     if (!fs.existsSync(buildScript)) {
-      console.error("[!] App source is missing. Reinstall with `npm install -g nanopi-image`.");
+      console.error("[!] App source is missing. Reinstall with `npm install -g nanopi-doctor-image`.");
       process.exit(1);
     }
 

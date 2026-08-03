@@ -1,12 +1,12 @@
 services:
-  imageforge:
+  doctor-image:
     build:
       context: .
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_MAX_UPLOAD_SIZE: ${NEXT_PUBLIC_MAX_UPLOAD_SIZE:-2048}
         NEXT_PUBLIC_MAX_UPLOAD_FILES: ${NEXT_PUBLIC_MAX_UPLOAD_FILES:-500}
-    container_name: imageforge
+    container_name: doctor-image
     ports:
       - "3000:3000"
     environment:
@@ -16,11 +16,11 @@ services:
       - RATE_LIMIT_PER_MINUTE=${RATE_LIMIT_PER_MINUTE:-1000}
       - PROCESSING_TIMEOUT_MS=${PROCESSING_TIMEOUT_MS:-300000}
       - TEMP_FILE_TTL_MS=600000
-      - TEMP_DIR=/tmp/imageforge
+      - TEMP_DIR=/tmp/doctor-image
     restart: unless-stopped
     mem_limit: 4g
     read_only: true
     tmpfs:
-      - /tmp/imageforge:rw,noexec,nosuid,size=4g
+      - /tmp/doctor-image:rw,noexec,nosuid,size=4g
     security_opt:
       - no-new-privileges:true

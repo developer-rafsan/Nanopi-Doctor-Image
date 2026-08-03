@@ -19,8 +19,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "ImageForge — Free Image Processing & Compression",
-    template: "%s | ImageForge",
+    default: "doctor-image — Free Image Processing & Compression",
+    template: "%s | doctor-image",
   },
   description:
     "Convert, compress, resize, crop, and optimize images entirely on your own server. 100% open-source, privacy-first image processing with Sharp.",

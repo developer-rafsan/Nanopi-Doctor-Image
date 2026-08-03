@@ -25,7 +25,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     theme === "system" ? getSystemTheme() : theme;
 
   useEffect(() => {
-    const stored = localStorage.getItem("imageforge-theme") as Theme | null;
+    const stored = localStorage.getItem("doctor-image-theme") as Theme | null;
     // Hydration-safe init: read persisted theme after first paint only.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setThemeState(stored);
@@ -39,7 +39,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
     apply();
     mql.addEventListener("change", apply);
-    localStorage.setItem("imageforge-theme", theme);
+    localStorage.setItem("doctor-image-theme", theme);
     return () => mql.removeEventListener("change", apply);
   }, [theme]);
 

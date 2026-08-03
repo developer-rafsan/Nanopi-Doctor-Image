@@ -7,7 +7,7 @@ import { generateTempId } from "./security";
 
 const tempRoot = process.env.TEMP_DIR
   ? path.resolve(process.env.TEMP_DIR)
-  : path.join(os.tmpdir(), "imageforge");
+  : path.join(os.tmpdir(), "doctor-image");
 
 let initialized = false;
 

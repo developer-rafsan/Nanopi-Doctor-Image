@@ -32,7 +32,7 @@ export default function WatermarkPage() {
   const { state, error, progress, process, reset } = useProcessImage();
 
   const [type, setType] = useState<WatermarkType>("text");
-  const [text, setText] = useState("© ImageForge");
+  const [text, setText] = useState("© doctor-image");
   const [fontSize, setFontSize] = useState(48);
   const [fontColor, setFontColor] = useState("#ffffff");
   const [opacity, setOpacity] = useState(0.5);

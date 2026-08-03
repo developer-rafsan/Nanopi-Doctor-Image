@@ -2,7 +2,7 @@
 
 ## Overview
 
-ImageForge is a server-rendered Next.js application. The browser is a thin client that
+doctor-image is a server-rendered Next.js application. The browser is a thin client that
 uploads `multipart/form-data` to Route Handlers; every byte of image processing happens on
 your own server using **Sharp (libvips)**. No image ever touches a third-party service.
 

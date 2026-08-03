@@ -26,7 +26,7 @@ ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs && \
   adduser --system --uid 1001 nextjs && \
-  mkdir -p /tmp/imageforge && chown nextjs:nodejs /tmp/imageforge
+  mkdir -p /tmp/doctor-image && chown nextjs:nodejs /tmp/doctor-image
 
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
@@ -34,6 +34,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 USER nextjs
 EXPOSE 3000
-ENV TEMP_DIR=/tmp/imageforge
+ENV TEMP_DIR=/tmp/doctor-image
 
 CMD ["node", "server.js"]

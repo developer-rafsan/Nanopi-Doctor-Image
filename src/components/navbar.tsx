@@ -24,7 +24,7 @@ export function Navbar() {
             <ImageIcon className="size-4" />
           </span>
           <span className="text-lg font-bold tracking-tight">
-            Image<span className="text-gradient">Forge</span>
+            doctor-<span className="text-gradient">image</span>
           </span>
         </Link>
 

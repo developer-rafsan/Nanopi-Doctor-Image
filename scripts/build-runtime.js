@@ -7,6 +7,11 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 
+if (process.env.VERCEL === "1" || process.env.VERCEL_ENV) {
+  console.log("[nanopi-image] Skipping runtime build on Vercel (platform runs its own build).");
+  process.exit(0);
+}
+
 function run(command, args, opts = {}) {
   const result = spawnSync(command, args, {
     stdio: "inherit",
