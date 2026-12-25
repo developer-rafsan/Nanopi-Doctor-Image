@@ -70,6 +70,8 @@ npm install -g doctor-image
 doctor-image
 ```
 
+The `-g` flag (short for `--global`) is required to make `doctor-image` available from any directory. The npm website’s default `npm i doctor-image` installs it locally, not globally.
+
 That's it — the server starts, your browser opens automatically, and you get a
 local link (`http://localhost:3000`) to use the app.
 
@@ -83,7 +85,7 @@ doctor-image --no-open       # start without opening the browser
 
 The installation builds the local runtime; if npm skips lifecycle scripts, the first CLI run builds it instead. Both use your platform’s installed Sharp binaries. Run `doctor-image --help` for options.
 
-Upgrade with `npm update -g doctor-image`. The legacy `nanopi-doctor-image` package remains separate; install the new name to use this release.
+Upgrade with `npm update -g doctor-image`. The legacy `nanopi-doctor-image` package has been retired; install the new package name to use this release.
 
 ---
 
