@@ -71,7 +71,10 @@ export function useUploadedFiles(maxFiles?: number, options?: UseUploadedFilesOp
     (id: string) => {
       setFiles((prev) => {
         const target = prev.find((f) => f.id === id);
-        if (target) URL.revokeObjectURL(target.objectUrl);
+        if (target) {
+          URL.revokeObjectURL(target.objectUrl);
+          if (target.result?.url) URL.revokeObjectURL(target.result.url);
+        }
         return prev.filter((f) => f.id !== id);
       });
     },
@@ -80,7 +83,10 @@ export function useUploadedFiles(maxFiles?: number, options?: UseUploadedFilesOp
 
   const clearAll = useCallback(() => {
     setFiles((prev) => {
-      prev.forEach((f) => URL.revokeObjectURL(f.objectUrl));
+      prev.forEach((f) => {
+        URL.revokeObjectURL(f.objectUrl);
+        if (f.result?.url) URL.revokeObjectURL(f.result.url);
+      });
       return [];
     });
   }, [setFiles]);
@@ -95,17 +101,21 @@ export function useUploadedFiles(maxFiles?: number, options?: UseUploadedFilesOp
   );
 
   const setAllStatus = useCallback((status: UploadedFile["status"]) => {
-    setFiles((prev) => prev.map((f) => ({ ...f, status })));
+    setFiles((prev) => prev.map((f) => ({ ...f, status, error: undefined })));
   }, [setFiles]);
 
   const setFileResult = useCallback((id: string, result: UploadedFile["result"]) => {
     setFiles((prev) =>
-      prev.map((f) => (f.id === id ? { ...f, result } : f))
+      prev.map((f) => {
+        if (f.id !== id) return f;
+        if (f.result?.url && f.result.url !== result?.url) URL.revokeObjectURL(f.result.url);
+        return { ...f, result };
+      })
     );
   }, [setFiles]);
 
   const originalFiles = useMemo(
-    () => files.filter((f) => f.status !== "error"),
+    () => files.filter((f) => f.status !== "processing"),
     [files]
   );
 

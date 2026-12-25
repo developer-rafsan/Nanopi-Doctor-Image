@@ -11,9 +11,7 @@ export function Footer() {
           </span>
         </div>
         <div className="flex items-center gap-4 text-xs text-muted">
-          <span>Powered by <span className="font-medium text-foreground">nanopicode</span></span>
-          <span>•</span>
-          <span>Created by <span className="font-medium text-foreground">Jahid Islam Rafsan</span></span>
+          <span>Created by <a href="https://developerrafsan.com/" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground transition-colors hover:text-accent hover:underline">Jahid Islam Rafsan</a></span>
         </div>
       </div>
     </footer>

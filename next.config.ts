@@ -6,6 +6,8 @@ const bodySizeLimitMb =
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  serverExternalPackages: ["exifr", "piexifjs"],
+  logging: { incomingRequests: false, serverFunctions: false, browserToTerminal: "error" },
   experimental: {
     serverActions: {
       bodySizeLimit: `${bodySizeLimitMb}mb`,

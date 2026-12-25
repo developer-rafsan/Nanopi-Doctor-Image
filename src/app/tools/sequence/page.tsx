@@ -17,7 +17,7 @@ import { formatBytes } from "@/lib/format";
 type Target = "webp" | "avif" | "jpeg";
 
 export default function SequencePage() {
-  const { files, readyFiles, addFiles, removeFile, clearAll, setAllStatus } =
+  const { files, readyFiles, addFiles, removeFile, clearAll, setAllStatus, setFileStatus } =
     useUploadedFiles();
   const { state, error, result, process, reset } = useProcessBatch();
 
@@ -27,9 +27,8 @@ export default function SequencePage() {
   const handleProcess = async () => {
     if (readyFiles.length < 2) return;
     setAllStatus("processing");
-    const sortedFiles = readyFiles
-      .map((f) => f.file)
-      .sort((a, b) => naturalCompare(a.name, b.name));
+    const sorted = [...readyFiles].sort((a, b) => naturalCompare(a.name, b.name));
+    const sortedFiles = sorted.map((f) => f.file);
     const zipResult = await process(
       "/api/sequence",
       sortedFiles,
@@ -43,7 +42,10 @@ export default function SequencePage() {
       })
     );
     if (zipResult) {
-      setAllStatus("done");
+      sorted.forEach((file, index) => {
+        const outcome = zipResult.outcomes[index];
+        setFileStatus(file.id, outcome?.resultName ? "done" : "error", outcome?.error);
+      });
     } else {
       setAllStatus("error");
     }
@@ -85,7 +87,7 @@ export default function SequencePage() {
           <Button
             className="w-full"
             onClick={handleProcess}
-            loading={state === "processing"}
+            loading={state === "uploading" || state === "processing"}
             disabled={readyFiles.length < 2}
           >
             {readyFiles.length < 2
@@ -133,10 +135,10 @@ export default function SequencePage() {
               {files.length} frames • kept in original order
             </p>
             <div className="flex gap-2">
-              <Button variant="ghost" size="sm" onClick={clearAll}>
+              <Button variant="ghost" size="sm" disabled={state === "uploading" || state === "processing"} onClick={() => { reset(); clearAll(); }}>
                 Clear all
               </Button>
-              <Button variant="ghost" size="sm" onClick={reset}>
+              <Button variant="ghost" size="sm" disabled={state === "uploading" || state === "processing"} onClick={() => { reset(); clearAll(); }}>
                 New sequence
               </Button>
             </div>

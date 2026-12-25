@@ -1,14 +1,16 @@
 import { NextRequest } from "next/server";
-import { errorResponse, parseUpload } from "@/server/request";
+import { ApiError, errorResponse, parseUpload } from "@/server/request";
 import { processSingleFile } from "@/server/runner";
 import { cropImage, getImageInfo } from "@/server/image";
 import { detectFormat } from "@/lib/file";
 import type { ImageFormat } from "@/types/image";
 
+import { withProcessingSlot } from "@/server/processing-admission";
+
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-export async function POST(request: NextRequest) {
+async function processRequest(request: NextRequest) {
   try {
     const { files, options } = await parseUpload(request);
     const file = files[0];
@@ -23,7 +25,7 @@ export async function POST(request: NextRequest) {
     const top = options.top ? Number(options.top) : undefined;
 
     if (!preset && (!width || !height)) {
-      throw new Error("Provide crop dimensions or select a preset");
+      throw new ApiError(400, "INVALID_OPTIONS", "Provide crop dimensions or select a preset");
     }
 
     const detected = detectFormat(new Uint8Array(file.buffer));
@@ -46,4 +48,8 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     return errorResponse(err);
   }
+}
+
+export async function POST(request: NextRequest) {
+  return withProcessingSlot(request, () => processRequest(request));
 }

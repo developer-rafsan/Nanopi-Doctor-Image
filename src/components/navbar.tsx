@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Image as ImageIcon, Sun, Moon } from "lucide-react";
+import Image from "next/image";
+import { Sun, Moon, MessageCircle } from "lucide-react";
+import brandIcon from "@/app/icon.png";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
@@ -19,13 +21,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-            <ImageIcon className="size-4" />
-          </span>
-          <span className="text-lg font-bold tracking-tight">
-            doctor-<span className="text-gradient">image</span>
-          </span>
+        <Link href="/" aria-label="Doctor Image home" className="flex shrink-0 items-center">
+          <Image src={brandIcon} alt="" width={40} height={40} className="size-10 rounded-lg object-contain" unoptimized />
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
@@ -41,9 +38,14 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Link href="/tools/convert" className="btn-primary hidden h-9 px-4 sm:inline-flex">
-            Start converting
-          </Link>
+          <a
+            href="mailto:developer.rafsanx@gmail.com?subject=Doctor%20Image%20Support"
+            aria-label="Email Doctor Image support"
+            className="btn-primary inline-flex h-9 items-center gap-1.5 px-3 sm:px-4"
+          >
+            <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>Support</span>
+          </a>
           <Button
             variant="secondary"
             size="icon"

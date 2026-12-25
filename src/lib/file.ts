@@ -12,14 +12,6 @@ const MAGIC_BYTES: Array<{ format: ImageFormat; signatures: number[][] }> = [
     ],
   },
   {
-    format: "avif",
-    signatures: [
-      [0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70],
-      [0x00, 0x00, 0x00, 0x1c, 0x66, 0x74, 0x79, 0x70],
-    ],
-  },
-  { format: "heif", signatures: [[0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70]] },
-  {
     format: "bmp",
     signatures: [
       [0x42, 0x4d],
@@ -31,6 +23,11 @@ const MAGIC_BYTES: Array<{ format: ImageFormat; signatures: number[][] }> = [
 ];
 
 export function detectFormat(buffer: Uint8Array): ImageFormat | "unknown" {
+  if (buffer.length >= 16 && String.fromCharCode(...buffer.slice(4, 8)) === "ftyp") {
+    const brand = String.fromCharCode(...buffer.slice(8, 12));
+    if (["avif", "avis"].includes(brand)) return "avif";
+    if (["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(brand)) return "heif";
+  }
   for (const { format, signatures } of MAGIC_BYTES) {
     for (const sig of signatures) {
       if (buffer.length >= sig.length && sig.every((byte, i) => buffer[i] === byte)) {
@@ -40,8 +37,8 @@ export function detectFormat(buffer: Uint8Array): ImageFormat | "unknown" {
   }
   if (buffer.length >= 12 && isRiffWebp(buffer)) return "webp";
   if (buffer.length >= 5) {
-    const head = String.fromCharCode(...buffer.slice(0, 5));
-    if (head.startsWith("<?xml") || head.startsWith("<svg")) return "svg";
+    const head = new TextDecoder().decode(buffer.slice(0, Math.min(buffer.length, 4096)));
+    if (/^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?:\s|>)/i.test(head)) return "svg";
   }
   return "unknown";
 }

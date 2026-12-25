@@ -16,7 +16,7 @@ import { CONVERTIBLE_FORMATS } from "@/lib/constants";
 import { createZipFromBlobs } from "@/lib/zip-client";
 
 export default function ConvertPage() {
-  const { files, addFiles, removeFile, clearAll, setFileStatus, setAllStatus, setFileResult } =
+  const { files, addFiles, removeFile, clearAll, setFileStatus, setFileResult } =
     useUploadedFiles();
   const { state, error, progress, process, reset } = useProcessImage();
 
@@ -31,7 +31,7 @@ export default function ConvertPage() {
     () =>
       CONVERTIBLE_FORMATS.map((f) => ({
         value: f,
-        label: f === "jpeg" ? "JPEG (.jpg)" : `${f.toUpperCase()} (.${f})`,
+        label: f === "jpeg" ? "JPEG (.jpg)" : f === "svg" ? "SVG (.svg, raster embedded)" : `${f.toUpperCase()} (.${f})`,
       })),
     []
   );

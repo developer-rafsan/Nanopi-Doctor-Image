@@ -31,7 +31,7 @@ const FIT_OPTIONS = [
 ];
 
 export default function ResizePage() {
-  const { files, addFiles, removeFile, clearAll, setFileStatus, setAllStatus, setFileResult } =
+  const { files, addFiles, removeFile, clearAll, setFileStatus, setFileResult } =
     useUploadedFiles();
   const { state, error, progress, process, reset } = useProcessImage();
 

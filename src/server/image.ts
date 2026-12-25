@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import type { ImageFormat } from "@/types/image";
-import { FORMAT_EXTENSION } from "@/lib/constants";
+import { encodeSpecialOutput, generatedDimensions } from "./special-output";
 
 export interface ImageInfo {
   width: number;
@@ -129,6 +129,9 @@ export async function convertImage(
   buffer: Buffer,
   options: ConvertOptions
 ): Promise<Buffer> {
+  if (options.format === "bmp" || options.format === "ico" || options.format === "svg") {
+    return encodeSpecialOutput(buffer, options.format);
+  }
   const targetFormat = toSharpOutputFormat(options.format);
 
   const encodeOptions: Record<string, unknown> = {};
@@ -154,6 +157,10 @@ export async function convertImage(
     targetFormat
   );
   return pipeline.toFormat(targetFormat, encodeOptions).toBuffer();
+}
+
+export async function convertedImageDimensions(buffer: Buffer, format: ImageFormat) {
+  return generatedDimensions(buffer, format) ?? getImageInfo(buffer);
 }
 
 export async function compressImage(
@@ -482,10 +489,4 @@ function escapeXml(text: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
-}
-
-export function fileNameFor(format: ImageFormat, base: string): string {
-  const ext = FORMAT_EXTENSION[format];
-  const stem = base.replace(/\.[^.]+$/, "");
-  return `${stem}.${ext}`;
 }

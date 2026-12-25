@@ -27,7 +27,7 @@ const POSITIONS = [
 type Position = (typeof POSITIONS)[number];
 
 export default function WatermarkPage() {
-  const { files, addFiles, removeFile, clearAll, setFileStatus, setAllStatus, setFileResult } =
+  const { files, addFiles, removeFile, clearAll, setFileStatus, setFileResult } =
     useUploadedFiles();
   const { state, error, progress, process, reset } = useProcessImage();
 
@@ -409,39 +409,4 @@ export default function WatermarkPage() {
       )}
     </ToolShell>
   );
-}
-
-async function processForm(endpoint: string, formData: FormData) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 300_000);
-  try {
-    const response = await fetch(endpoint, { method: "POST", body: formData, signal: controller.signal });
-    clearTimeout(timeout);
-    if (!response.ok) {
-      let message = "Processing failed";
-      try {
-        const body = await response.json();
-        message = body?.error?.message ?? message;
-      } catch {
-        // fallback
-      }
-      throw new Error(message);
-    }
-    const blob = await response.blob();
-    const disposition = response.headers.get("Content-Disposition") ?? "";
-    const match = disposition.match(/filename="?([^";]+)"?/i);
-    return {
-      blob,
-      url: URL.createObjectURL(blob),
-      fileName: match?.[1] ?? "watermarked.png",
-      size: blob.size,
-      width: Number(response.headers.get("X-Image-Width") ?? 0),
-      height: Number(response.headers.get("X-Image-Height") ?? 0),
-      originalSize: Number(response.headers.get("X-Image-Original-Size") ?? 0),
-      contentType: response.headers.get("Content-Type") ?? "application/octet-stream",
-    };
-  } catch (err) {
-    clearTimeout(timeout);
-    throw err;
-  }
 }

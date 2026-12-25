@@ -20,7 +20,7 @@ export function FileList({ files, onRemove, activeId, onSelect, className }: Fil
     <div className={cn("space-y-2", className)}>
       {files.map((file, index) => {
         const isActive = activeId === file.id;
-        const savings = file.result
+        const savings = file.result && file.size > 0
           ? Math.round(((file.result.size - file.size) / file.size) * 100)
           : null;
 
@@ -29,7 +29,7 @@ export function FileList({ files, onRemove, activeId, onSelect, className }: Fil
             key={file.id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.04 }}
+            transition={{ delay: Math.min(index, 8) * 0.04 }}
             onClick={() => onSelect?.(file.id)}
             className={cn(
               "glass flex items-center gap-3 rounded-xl p-2.5 transition-all",
@@ -38,11 +38,13 @@ export function FileList({ files, onRemove, activeId, onSelect, className }: Fil
             )}
           >
             <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-foreground/5 ring-1 ring-foreground/10">
-              <img src={file.objectUrl} alt={file.name} className="size-full object-cover" />
+              <img src={file.objectUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{file.name}</p>
+              {onSelect ? (
+                <button type="button" aria-pressed={isActive} onClick={(event) => { event.stopPropagation(); onSelect(file.id); }} className="block max-w-full truncate text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2">{file.name}</button>
+              ) : <p className="truncate text-sm font-medium">{file.name}</p>}
               <div className="flex items-center gap-2 text-xs text-muted">
                 {file.result ? (
                   <span>
@@ -65,6 +67,7 @@ export function FileList({ files, onRemove, activeId, onSelect, className }: Fil
                   </>
                 ) : null}
               </div>
+              {file.status === "error" && file.error && <p role="status" className="mt-1 break-words text-xs text-red-500">{file.error}</p>}
             </div>
 
             {file.status === "processing" && (
@@ -88,6 +91,7 @@ export function FileList({ files, onRemove, activeId, onSelect, className }: Fil
                   downloadBlob(file.result!.blob, file.result!.fileName);
                 }}
                 title="Download processed image"
+                aria-label={`Download ${file.name}`}
                 className="btn-ghost size-8 shrink-0 p-0 text-emerald-400 hover:text-emerald-300"
               >
                 <Download className="size-4" />

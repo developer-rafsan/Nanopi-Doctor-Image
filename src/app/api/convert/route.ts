@@ -1,13 +1,15 @@
 import { NextRequest } from "next/server";
-import { errorResponse, parseUpload } from "@/server/request";
+import { ApiError, errorResponse, parseUpload } from "@/server/request";
 import { processSingleFile } from "@/server/runner";
-import { convertImage, getImageInfo } from "@/server/image";
+import { convertImage, convertedImageDimensions } from "@/server/image";
 import type { ImageFormat } from "@/types/image";
+
+import { withProcessingSlot } from "@/server/processing-admission";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-export async function POST(request: NextRequest) {
+async function processRequest(request: NextRequest) {
   try {
     const { files, options } = await parseUpload(request);
 
@@ -16,9 +18,10 @@ export async function POST(request: NextRequest) {
       "png", "jpeg", "webp", "avif", "tiff", "gif", "heif", "svg", "bmp", "ico",
     ];
     if (!validFormats.includes(targetFormat as ImageFormat)) {
-      throw new Error("Invalid target format");
+      throw new ApiError(400, "INVALID_OPTIONS", "Invalid target format");
     }
 
+    if (options.quality !== undefined && !Number.isFinite(Number(options.quality))) throw new ApiError(400, "INVALID_OPTIONS", "Invalid quality.");
     const quality = options.quality ? Math.min(100, Math.max(1, Number(options.quality))) : undefined;
     const file = files[0];
 
@@ -27,7 +30,7 @@ export async function POST(request: NextRequest) {
         format: targetFormat as ImageFormat,
         quality,
       });
-      const outInfo = await getImageInfo(out);
+      const outInfo = await convertedImageDimensions(out, targetFormat as ImageFormat);
       return {
         buffer: out,
         format: targetFormat as ImageFormat,
@@ -41,4 +44,8 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     return errorResponse(err);
   }
+}
+
+export async function POST(request: NextRequest) {
+  return withProcessingSlot(request, () => processRequest(request));
 }

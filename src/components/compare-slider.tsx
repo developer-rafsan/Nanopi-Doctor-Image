@@ -28,6 +28,7 @@ export function CompareSlider({
     const container = containerRef.current;
     if (!container) return;
     const rect = container.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const percent = ((clientX - rect.left) / rect.width) * 100;
     setPosition(Math.min(96, Math.max(4, percent)));
   }, []);
@@ -57,6 +58,8 @@ export function CompareSlider({
       ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onLostPointerCapture={handlePointerUp}
       className={cn(
         "relative aspect-video w-full cursor-ew-resize touch-none select-none overflow-hidden rounded-2xl ring-1 ring-foreground/10",
         className
@@ -92,8 +95,24 @@ export function CompareSlider({
         style={{ left: `${position}%` }}
       >
         <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Compare original and processed image"
+          aria-valuemin={4}
+          aria-valuemax={96}
+          aria-valuenow={Math.round(position)}
+          onKeyDown={(event) => {
+            let next = position;
+            if (event.key === "ArrowLeft" || event.key === "ArrowDown") next -= 5;
+            else if (event.key === "ArrowRight" || event.key === "ArrowUp") next += 5;
+            else if (event.key === "Home") next = 4;
+            else if (event.key === "End") next = 96;
+            else return;
+            event.preventDefault();
+            setPosition(Math.min(96, Math.max(4, next)));
+          }}
           onPointerDown={handlePointerDown}
-          className="absolute top-1/2 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-white text-zinc-900 shadow-xl"
+          className="absolute top-1/2 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-white text-zinc-900 shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           <MoveHorizontal className="size-4" />
         </div>

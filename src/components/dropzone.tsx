@@ -28,14 +28,21 @@ export function Dropzone({
   className,
 }: DropzoneProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { maxUploadFiles, maxUploadSizeMb } = useAppConfig();
   const limit = maxFiles ?? maxUploadFiles;
 
-  usePasteUpload(
-    useCallback((files: File[]) => onFiles(files), [onFiles]),
-    true
-  );
+  const acceptFiles = useCallback((incoming: File[]) => {
+    const maxBytes = maxUploadSizeMb * 1024 * 1024;
+    const valid = incoming.filter((file) => file.size > 0 && file.size <= maxBytes);
+    const accepted = valid.slice(0, multiple ? limit : 1);
+    const skipped = incoming.length - accepted.length;
+    setUploadMessage(skipped ? `${skipped} file(s) skipped: empty, too large, or above the file count limit.` : null);
+    if (accepted.length) onFiles(accepted);
+  }, [maxUploadSizeMb, multiple, limit, onFiles]);
+
+  usePasteUpload(acceptFiles, true);
 
   const handleDrop = useCallback(
     (event: React.DragEvent) => {
@@ -43,19 +50,19 @@ export function Dropzone({
       setIsDragging(false);
       const files = Array.from(event.dataTransfer.files);
       if (files.length === 0) return;
-      onFiles(files.slice(0, limit));
+      acceptFiles(files);
     },
-    [onFiles, limit]
+    [acceptFiles]
   );
 
   const handleInputChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const files = Array.from(event.target.files ?? []);
       if (files.length === 0) return;
-      onFiles(files.slice(0, limit));
+      acceptFiles(files);
       event.target.value = "";
     },
-    [onFiles, limit]
+    [acceptFiles]
   );
 
   return (
@@ -131,6 +138,7 @@ export function Dropzone({
           onChange={handleInputChange}
         />
       </div>
+      {uploadMessage && <p role="status" className="mt-2 text-sm text-red-500">{uploadMessage}</p>}
     </motion.div>
   );
 }

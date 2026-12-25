@@ -6,10 +6,12 @@ import { removeMetadata, type MetadataMode } from "@/server/exif";
 import { detectFormat } from "@/lib/file";
 import type { ImageFormat } from "@/types/image";
 
+import { withProcessingSlot } from "@/server/processing-admission";
+
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-export async function POST(request: NextRequest) {
+async function processRequest(request: NextRequest) {
   try {
     const { files, options } = await parseUpload(request);
     const file = files[0];
@@ -37,4 +39,8 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     return errorResponse(err);
   }
+}
+
+export async function POST(request: NextRequest) {
+  return withProcessingSlot(request, () => processRequest(request));
 }

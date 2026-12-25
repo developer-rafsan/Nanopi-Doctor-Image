@@ -59,7 +59,7 @@ export default function MetadataPage() {
     setProgress(0);
     setError(null);
     try {
-      const body = await new Promise<any>((resolve, reject) => {
+      const body = await new Promise<{ data: MetadataData }>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         const formData = new FormData();
         formData.append("file", currentFile.file);
@@ -88,7 +88,9 @@ export default function MetadataPage() {
         });
 
         xhr.addEventListener("error", () => reject(new Error("Network error")));
+        xhr.addEventListener("timeout", () => reject(new Error("Metadata inspection timed out.")));
         xhr.open("POST", "/api/metadata");
+        xhr.timeout = 300_000;
         xhr.send(formData);
       });
 
@@ -420,8 +422,11 @@ export default function MetadataPage() {
                   <div className="flex items-center justify-between border-b border-foreground/10 p-4">
                     <h3 className="font-semibold">EXIF data ({currentFile.name})</h3>
                     <Button variant="ghost" size="sm" onClick={() => {
-                      const { [currentFile.id]: _, ...rest } = metadatas;
-                      setMetadatas(rest);
+                      setMetadatas((previous) => {
+                        const next = { ...previous };
+                        delete next[currentFile.id];
+                        return next;
+                      });
                     }}>
                       Clear Info
                     </Button>

@@ -53,7 +53,7 @@ export default function BatchPage() {
       const entryByName = new Map(zipResult.entries.map((e) => [e.name, e.blob]));
 
       readyFiles.forEach((file, index) => {
-        const outcome = zipResult.outcomes.find((o) => o.index === index);
+        const outcome = zipResult.outcomes[index];
         const blob = outcome?.resultName ? entryByName.get(outcome.resultName) : undefined;
 
         if (outcome?.resultName && blob) {
@@ -110,7 +110,7 @@ export default function BatchPage() {
               onChange={setFormat}
               options={CONVERTIBLE_FORMATS.map((f) => ({
                 value: f,
-                label: f === "jpeg" ? "JPEG (.jpg)" : `${f.toUpperCase()} (.${f})`,
+                label: f === "jpeg" ? "JPEG (.jpg)" : f === "svg" ? "SVG (.svg, raster embedded)" : `${f.toUpperCase()} (.${f})`,
               }))}
             />
           )}
@@ -164,7 +164,7 @@ export default function BatchPage() {
             <Button
               variant="secondary"
               className="w-full"
-              onClick={() => downloadBlob(result.blob, "imageforge-batch.zip")}
+              onClick={() => downloadBlob(result.blob, result.fileName)}
             >
               <Download className="mr-2 size-4" />
               Download All (ZIP)
@@ -192,10 +192,10 @@ export default function BatchPage() {
               {files.length} of {maxUploadFiles} files
             </p>
             <div className="flex gap-2">
-              <Button variant="ghost" size="sm" onClick={clearAll}>
+              <Button variant="ghost" size="sm" disabled={state === "uploading" || state === "processing"} onClick={() => { reset(); clearAll(); }}>
                 Clear all
               </Button>
-              <Button variant="ghost" size="sm" onClick={reset}>
+              <Button variant="ghost" size="sm" disabled={state === "uploading" || state === "processing"} onClick={() => { reset(); clearAll(); }}>
                 New batch
               </Button>
             </div>

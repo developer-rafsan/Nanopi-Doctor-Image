@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { ParsedUploadFile } from "./request";
 import { ApiError } from "./request";
-import { getImageInfo } from "./image";
+import { detectFormat } from "@/lib/file";
 import type { ImageFormat } from "@/types/image";
 import { attachmentResponse } from "./response";
 
@@ -19,11 +19,12 @@ export async function processSingleFile(
 ): Promise<NextResponse> {
   try {
     const result = await processor(file.buffer);
+    const actualFormat = detectFormat(new Uint8Array(result.buffer));
     return attachmentResponse([
       {
         name: file.name,
         buffer: result.buffer,
-        format: result.format,
+        format: actualFormat === "unknown" ? result.format : actualFormat,
         width: result.width,
         height: result.height,
         originalSize: result.originalSize,
@@ -34,12 +35,7 @@ export async function processSingleFile(
     throw new ApiError(
       422,
       "PROCESSING_FAILED",
-      `"${file.name}": ${err instanceof Error ? err.message : "Failed to process image"}`
+      "Could not process this image. Check the file and selected options."
     );
   }
-}
-
-export async function getDimensions(buffer: Buffer): Promise<{ width: number; height: number }> {
-  const info = await getImageInfo(buffer);
-  return { width: info.width, height: info.height };
 }

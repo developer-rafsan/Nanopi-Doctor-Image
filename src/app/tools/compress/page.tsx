@@ -18,7 +18,7 @@ import { createZipFromBlobs } from "@/lib/zip-client";
 const QUALITY_PRESETS = [100, 90, 80, 70, 60, 50, 30, 10];
 
 export default function CompressPage() {
-  const { files, addFiles, removeFile, clearAll, setFileStatus, setAllStatus, setFileResult } =
+  const { files, addFiles, removeFile, clearAll, setFileStatus, setFileResult } =
     useUploadedFiles();
   const { state, error, progress, process, reset } = useProcessImage();
 

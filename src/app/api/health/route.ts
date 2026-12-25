@@ -21,7 +21,7 @@ export async function GET() {
 
   return NextResponse.json({
     ok: true,
-    service: "imageforge",
+    service: "doctor-image",
     sharp: sharpVersion,
     node: process.version,
     memory: {

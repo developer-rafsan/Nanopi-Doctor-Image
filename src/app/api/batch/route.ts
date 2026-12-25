@@ -4,8 +4,10 @@ import { convertImage, resizeImage } from "@/server/image";
 import { attachmentResponse } from "@/server/response";
 import { createZip, dedupeNames } from "@/server/zip";
 import { detectFormat, stripExtension } from "@/lib/file";
-import { BATCH_TIMEOUT_MS, FORMAT_EXTENSION } from "@/lib/constants";
+import { BATCH_TIMEOUT_MS, FORMAT_EXTENSION, CONVERTIBLE_FORMATS } from "@/lib/constants";
 import type { ImageFormat } from "@/types/image";
+
+import { withProcessingSlot } from "@/server/processing-admission";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -17,7 +19,7 @@ interface BatchFileResult {
   format: ImageFormat;
 }
 
-export async function POST(request: NextRequest) {
+async function processRequest(request: NextRequest) {
   try {
     const { files, options } = await parseUpload(request, BATCH_TIMEOUT_MS);
 
@@ -33,6 +35,13 @@ export async function POST(request: NextRequest) {
     const quality = Number(options.quality ?? 80);
     const width = Number(options.width);
 
+    if (doConvert && !CONVERTIBLE_FORMATS.includes(targetFormat)) {
+      throw new ApiError(400, "INVALID_OPTIONS", "Invalid target format.");
+    }
+    if (!Number.isFinite(quality) || quality < 1 || quality > 100 ||
+        (doResize && (!Number.isInteger(width) || width < 1 || width > 20000))) {
+      throw new ApiError(400, "INVALID_OPTIONS", "Invalid quality or resize dimensions.");
+    }
     const results: BatchFileResult[] = [];
     const succeededIndices: number[] = [];
 
@@ -62,12 +71,14 @@ export async function POST(request: NextRequest) {
           outFormat = sourceFormat;
         }
 
+        const actualFormat = detectFormat(new Uint8Array(out));
+        if (actualFormat !== "unknown") outFormat = actualFormat;
         const ext = FORMAT_EXTENSION[outFormat];
         const name = `${stripExtension(file.name)}.${ext}`;
         results.push({ name, buffer: out, format: outFormat });
         succeededIndices.push(i);
-      } catch (err) {
-        console.error(`[imageforge] batch skip "${file.name}":`, err);
+      } catch {
+        // Failed entries are omitted from the response index list so the client can mark them.
       }
     }
 
@@ -85,11 +96,15 @@ export async function POST(request: NextRequest) {
       results.map((r, i) => ({ name: deduped[i], buffer: r.buffer }))
     );
 
-    const zipName = `imageforge-batch-${Date.now()}.zip`;
+    const zipName = `doctor-image-batch-${Date.now()}.zip`;
     const res = attachmentResponse([], { zip, zipName });
     res.headers.set("X-Batch-Indexes", succeededIndices.join(","));
     return res;
   } catch (err) {
     return errorResponse(err);
   }
+}
+
+export async function POST(request: NextRequest) {
+  return withProcessingSlot(request, () => processRequest(request));
 }

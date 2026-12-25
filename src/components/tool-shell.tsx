@@ -19,10 +19,11 @@ export function ToolShell({ title, description, icon, children, aside }: ToolShe
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-8 flex items-start gap-4"
+        className="mb-8"
       >
-        <Link href="/" className="btn-secondary mt-1 size-10 shrink-0 p-0" aria-label="Back home">
-          <ArrowLeft className="size-4" />
+        <Link href="/#tools" className="mb-4 inline-flex items-center gap-1.5 rounded-md text-sm text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Back to tools
         </Link>
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-bold sm:text-3xl">

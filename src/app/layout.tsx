@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { FilesProvider } from "@/contexts/files-context";
 import { ConfigProvider } from "@/contexts/config-context";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -44,7 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark h-full antialiased">
-      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-full flex-col`}>
+      <body className={`${GeistSans.variable} ${GeistMono.variable} flex min-h-full flex-col`}>
         <ThemeProvider>
           <ConfigProvider>
             <FilesProvider>

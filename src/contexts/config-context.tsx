@@ -21,9 +21,13 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     let cancelled = false;
-    fetch("/api/config")
-      .then((res) => res.json())
+    fetch("/api/config", { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error("Configuration unavailable");
+        return res.json();
+      })
       .then((data) => {
         if (cancelled) return;
         setConfig({
@@ -37,6 +41,7 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
       });
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, []);
 

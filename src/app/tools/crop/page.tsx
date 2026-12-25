@@ -31,7 +31,7 @@ const SOCIAL_PRESETS = [
 ];
 
 export default function CropPage() {
-  const { files, addFiles, removeFile, clearAll, setFileStatus, setAllStatus, setFileResult } =
+  const { files, addFiles, removeFile, clearAll, setFileStatus, setFileResult } =
     useUploadedFiles();
   const { state, error, progress, process, reset } = useProcessImage();
 

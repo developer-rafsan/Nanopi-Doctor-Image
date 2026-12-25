@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { createZipFromBlobs, unzipBlob } from "@/lib/zip-client";
 import { BATCH_CHUNK_MAX_BYTES, BATCH_CHUNK_MAX_FILES } from "@/lib/constants";
+import { dedupeNames } from "@/lib/dedupe-names";
 
 export interface ProcessOptions {
   [key: string]: string | number | boolean | undefined;
@@ -19,12 +20,6 @@ export interface ProcessedImage {
   contentType: string;
 }
 
-export interface ZipResult {
-  blob: Blob;
-  url: string;
-  fileName: string;
-}
-
 export interface BatchFileOutcome {
   index: number;
   name: string;
@@ -34,7 +29,6 @@ export interface BatchFileOutcome {
 
 export interface BatchProcessResult {
   blob: Blob;
-  url: string;
   fileName: string;
   entries: { name: string; blob: Blob }[];
   outcomes: BatchFileOutcome[];
@@ -123,7 +117,7 @@ export function useProcessImage(): UseProcessImageReturn {
               resolve(null);
             }
           } else {
-            let message = "Processing failed";
+            let message = xhr.status === 413 ? "File exceeds the server upload limit. Try a smaller image or the self-hosted CLI." : "Processing failed";
             try {
               const enc = new TextDecoder("utf-8");
               const arr = new Uint8Array(xhr.response);
@@ -144,6 +138,11 @@ export function useProcessImage(): UseProcessImageReturn {
           resolve(null);
         });
 
+        xhr.addEventListener("timeout", () => {
+          setError("Processing timed out. Please try again.");
+          setState("error");
+          resolve(null);
+        });
         xhr.addEventListener("abort", () => {
           setError("Processing aborted");
           setState("error");
@@ -152,6 +151,7 @@ export function useProcessImage(): UseProcessImageReturn {
 
         xhr.responseType = "arraybuffer";
         xhr.open("POST", endpoint);
+        xhr.timeout = 300_000;
         xhr.send(formData);
       });
     },
@@ -242,7 +242,7 @@ function sendBatchRequest(
           reject(new Error("Failed to parse zip response"));
         }
       } else {
-        let message = "Batch processing failed";
+        let message = xhr.status === 413 ? "This upload exceeds the server limit. Try smaller images or the self-hosted CLI." : "Batch processing failed";
         try {
           const enc = new TextDecoder("utf-8");
           const arr = new Uint8Array(xhr.response);
@@ -257,9 +257,11 @@ function sendBatchRequest(
 
     xhr.addEventListener("error", () => reject(new Error("Network error occurred")));
     xhr.addEventListener("abort", () => reject(new Error("Processing aborted")));
+    xhr.addEventListener("timeout", () => reject(new Error("Processing timed out. Please try again.")));
 
     xhr.responseType = "arraybuffer";
     xhr.open("POST", endpoint);
+    xhr.timeout = 300_000;
     xhr.send(formData);
   });
 }
@@ -285,7 +287,7 @@ export function useProcessBatch(): UseProcessBatchReturn {
           index,
           name: file.name,
         }));
-        const collected: { name: string; blob: Blob }[] = [];
+        const collected: { name: string; blob: Blob; outcome?: BatchFileOutcome }[] = [];
         let uploadedBytes = 0;
         let fileName = "images.zip";
 
@@ -350,9 +352,8 @@ export function useProcessBatch(): UseProcessBatchReturn {
               indexes.forEach((fileIndex, pos) => {
                 const entry = entries[pos];
                 if (!entry) return;
-                collected.push({ name: entry.name, blob: entry.blob });
                 const outcome = outcomes[chunkStart + fileIndex];
-                if (outcome) outcome.resultName = entry.name;
+                collected.push({ name: entry.name, blob: entry.blob, outcome });
               });
 
               uploadedBytes += chunkBytes;
@@ -360,25 +361,14 @@ export function useProcessBatch(): UseProcessBatchReturn {
 
             setState("processing");
 
-            const seen = new Map<string, number>();
-            const renamed = new Map<string, string>();
-            const deduped: { name: string; blob: Blob }[] = [];
-
-            for (const entry of collected) {
-              const idx = entry.name.lastIndexOf(".");
-              const stem = idx === -1 ? entry.name : entry.name.slice(0, idx);
-              const ext = idx === -1 ? "" : entry.name.slice(idx);
-              const count = seen.get(stem) ?? 0;
-              seen.set(stem, count + 1);
-              const finalName = count === 0 ? entry.name : `${stem} (${count})${ext}`;
-              if (finalName !== entry.name) renamed.set(entry.name, finalName);
-              deduped.push({ name: finalName, blob: entry.blob });
-            }
-
+            const names = dedupeNames(collected.map(entry => entry.name));
+            const deduped = collected.map((entry, index) => {
+              const finalName = names[index];
+              if (entry.outcome) entry.outcome.resultName = finalName;
+              return { name: finalName, blob: entry.blob };
+            });
             for (const outcome of outcomes) {
-              if (outcome.resultName) {
-                outcome.resultName = renamed.get(outcome.resultName) ?? outcome.resultName;
-              }
+              if (!outcome.resultName && !outcome.error) outcome.error = "Image could not be processed.";
             }
 
             if (deduped.length === 0) {
@@ -389,10 +379,8 @@ export function useProcessBatch(): UseProcessBatchReturn {
             }
 
             const mergedBlob = await createZipFromBlobs(deduped);
-            const mergedUrl = URL.createObjectURL(mergedBlob);
             const batchResult: BatchProcessResult = {
               blob: mergedBlob,
-              url: mergedUrl,
               fileName,
               entries: deduped,
               outcomes,
@@ -433,5 +421,5 @@ export function downloadBlob(blob: Blob, fileName: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

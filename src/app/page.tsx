@@ -39,7 +39,7 @@ const FEATURES = [
   { title: "100% private", description: "Images never leave your server. No third-party APIs." },
   { title: "Open source", description: "Built with Sharp, Next.js and React. Fully self-hosted." },
   { title: "Fast & light", description: "In-memory processing with zero permanent storage." },
-  { title: "Large files", description: "Handles up to 2GB per file." },
+  { title: "Large files", description: "Configurable upload limits when self-hosted; hosted limits may be lower." },
 ];
 
 export default function HomePage() {
@@ -94,7 +94,7 @@ export default function HomePage() {
         >
           <Dropzone onFiles={handleQuickUpload} compact multiple />
           <p className="mt-3 text-xs text-muted">
-            Drop images anywhere, or press <kbd className="rounded bg-foreground/10 px-1.5 py-0.5 font-mono">⌘V</kbd> to paste from clipboard
+            Drop images here, or press <kbd className="rounded bg-foreground/10 px-1.5 py-0.5 font-mono">⌘V</kbd> to paste from clipboard
           </p>
         </motion.div>
       </section>
